@@ -1,0 +1,37 @@
+<?php
+
+use App\Core\Enums\EnrollmentActionEnum;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('enrollment_log', function (Blueprint $table) {
+            $table->id();
+            $table->boolean('is_active')->default(true);
+            $table->foreignId('enrollment_id')->constrained('enrollments')->onDelete('cascade');
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->enum('action', EnrollmentActionEnum::values())
+                ->default(EnrollmentActionEnum::REGISTER->value)
+                ->comment('REGISTER: dang ky; UPDATE: cap nhat; WITHDRAW_REQUEST: yeu cau rut hoc phan; WITHDRAW_APPROVE: duyet rut hoc phan; CANCEL: huy dang ky; SYSTEM_LOCK: he thong khoa; IMPORT: nhap du lieu');
+
+            $table->string('user_name_created')->nullable();
+            $table->string('user_name_updated')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('enrollment_log');
+    }
+};
