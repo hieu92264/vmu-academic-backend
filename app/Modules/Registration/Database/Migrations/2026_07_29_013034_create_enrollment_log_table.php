@@ -15,8 +15,8 @@ return new class extends Migration
         Schema::create('enrollment_log', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('enrollment_id')->constrained('enrollments')->onDelete('cascade');
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('enrollment_id')->nullable()->constrained('enrollments')->nullOnDelete();
+            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->enum('action', EnrollmentActionEnum::values())
                 ->default(EnrollmentActionEnum::REGISTER->value)
                 ->comment('REGISTER: dang ky; UPDATE: cap nhat; WITHDRAW_REQUEST: yeu cau rut hoc phan; WITHDRAW_APPROVE: duyet rut hoc phan; CANCEL: huy dang ky; SYSTEM_LOCK: he thong khoa; IMPORT: nhap du lieu');
@@ -24,6 +24,10 @@ return new class extends Migration
             $table->string('user_name_created')->nullable();
             $table->string('user_name_updated')->nullable();
             $table->timestamps();
+
+            $table->index(['enrollment_id', 'created_at'], 'enrollment_log_enrollment_created_idx');
+            $table->index(['user_id', 'created_at'], 'enrollment_log_user_created_idx');
+            $table->index(['action', 'created_at'], 'enrollment_log_action_created_idx');
         });
     }
 

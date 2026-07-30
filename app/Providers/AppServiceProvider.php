@@ -20,13 +20,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-       //load migration
+        //load migration
         $this->bootMigrations();
 
         //add metadata for migration
     }
 
-    private function bootMigrations(): void {
+    private function bootMigrations(): void
+    {
         // load migration from modules
         foreach (glob(app_path('Modules/*/Database/Migrations')) as $path) {
             $this->loadMigrationsFrom($path);
@@ -36,8 +37,8 @@ class AppServiceProvider extends ServiceProvider
         Blueprint::macro('metadataColumns', function (): void {
             /** @var Blueprint $this */
             $this->boolean('is_active')->default(true);
-            $this->unsignedBigInteger('user_name_created')->nullable();
-            $this->unsignedBigInteger('user_name_updated')->nullable();
+            $this->string('user_name_created')->nullable();
+            $this->string('user_name_updated')->nullable();
         });
     }
 }

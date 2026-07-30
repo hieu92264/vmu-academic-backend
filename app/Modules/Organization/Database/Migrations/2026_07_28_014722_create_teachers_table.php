@@ -17,11 +17,14 @@ return new class extends Migration
             $table->id();
             $table->boolean('is_active')->default(true);
             $table->foreignId('user_id')
+                ->nullable()
+                ->unique()
                 ->constrained('users')
-                ->cascadeOnDelete();
+                ->nullOnDelete();
             $table->foreignId('department_id')
+                ->nullable()
                 ->constrained('departments')
-                ->cascadeOnDelete();
+                ->nullOnDelete();
             $table->string('full_name');
             $table->enum('gender', GenderEnum::values())
                 ->default(GenderEnum::MALE->value)

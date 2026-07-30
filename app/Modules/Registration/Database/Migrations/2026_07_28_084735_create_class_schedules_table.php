@@ -3,6 +3,7 @@
 use App\Core\Enums\TeachingModeEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -15,8 +16,8 @@ return new class extends Migration
         Schema::create('class_schedules', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('class_section_id')->constrained('class_sections')->cascadeOnDelete();
-            $table->foreignId('classroom_id')->constrained('classrooms')->cascadeOnDelete();
+            $table->foreignId('class_section_id')->nullable()->constrained('class_sections')->nullOnDelete();
+            $table->foreignId('classroom_id')->nullable()->constrained('classrooms')->nullOnDelete();
             $table->integer('weekday');
             $table->integer('start_period')->default(1); // học từ tiết 1
             $table->integer('period_count')->default(1); // học bao nhiêu tiết
@@ -29,7 +30,13 @@ return new class extends Migration
             $table->string('user_name_created')->nullable();
             $table->string('user_name_updated')->nullable();
             $table->timestamps();
+
+            $table->index(['class_section_id', 'weekday'], 'class_schedules_section_weekday_idx');
+            $table->index(['classroom_id', 'weekday', 'start_date', 'end_date'], 'class_schedules_room_weekday_dates_idx');
         });
+
+        DB::statement('ALTER TABLE class_schedules ADD CONSTRAINT class_schedules_weekday_check CHECK (weekday BETWEEN 1 AND 7)');
+        DB::statement('ALTER TABLE class_schedules ADD CONSTRAINT class_schedules_date_range_check CHECK (end_date IS NULL OR start_date <= end_date)');
     }
 
     /**

@@ -8,7 +8,7 @@ enum RequirementTypeEnum: string
 {
     use EnumToArray;
 
-    case REQUIRED = 'REQUIRED'; // tin chi bat buoc
-    case NOT_REQUIRED = 'NOT_REQUIRED'; // tin chi tu chon
-    case OPTIONAL = 'OPTIONAL'; // khong bat buoc/bo tro
+    case REQUIRED = 'required'; // Bat buoc
+    case ELECTIVE = 'elective'; // Tu chon trong khung chuong trinh
+    case OPTIONAL = 'optional'; // Tuy chon them/bo tro
 }

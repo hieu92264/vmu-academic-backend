@@ -16,9 +16,9 @@ return new class extends Migration
         Schema::create('enrollments', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('student_id')->constrained('students')->cascadeOnDelete();
-            $table->foreignId('class_section_id')->constrained('class_sections')->cascadeOnDelete();
-            $table->foreignId('registration_window_id')->constrained('registration_windows')->cascadeOnDelete();
+            $table->foreignId('student_id')->nullable()->constrained('students')->nullOnDelete();
+            $table->foreignId('class_section_id')->nullable()->constrained('class_sections')->nullOnDelete();
+            $table->foreignId('registration_window_id')->nullable()->constrained('registration_windows')->nullOnDelete();
             $table->enum('enrollment_type', EnrollmentTypeEnum::values())
                 ->default(EnrollmentTypeEnum::NORMAL->value)
                 ->comment('NORMAL: dang ky hoc binh thuong; RETAKE: dang ky hoc lai; IMPROVE_GRADE: dang ky hoc cai thien; AHEAD_OF_PLAN: dang ky hoc vuot; SUMMER_TERM: dang ky hoc he; GRADUATION: dang ky tot nghiep; INTERNSHIP: dang ky thuc tap; SECOND_PROGRAM: dang ky van bang 2');
@@ -30,6 +30,11 @@ return new class extends Migration
             $table->string('user_name_created')->nullable();
             $table->string('user_name_updated')->nullable();
             $table->timestamps();
+
+            $table->unique(['student_id', 'class_section_id']);
+            $table->index(['student_id', 'status', 'enrollment_at'], 'enrollments_student_status_time_idx');
+            $table->index(['class_section_id', 'status'], 'enrollments_section_status_idx');
+            $table->index(['registration_window_id', 'status'], 'enrollments_window_status_idx');
         });
     }
 

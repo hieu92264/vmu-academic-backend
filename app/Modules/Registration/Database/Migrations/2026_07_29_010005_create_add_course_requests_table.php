@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Enums\CourseRequestStatusEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -14,16 +15,29 @@ return new class extends Migration
         Schema::create('add_course_requests', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('student_id')->constrained('students')->onDelete('cascade');
-            $table->foreignId('course_id')->constrained('courses')->onDelete('cascade'); // hoc phan sinh vien muon dky them
-            $table->foreignId('registration_window_id')->constrained('registration_windows')->onDelete('cascade'); //dot dang ky
-            $table->foreignId('desired_section_id')->constrained('class_sections')->onDelete('cascade'); // lop hoc phan muon dky
+            $table->foreignId('student_id')->nullable()->constrained('students')->nullOnDelete();
+            $table->foreignId('course_id')->nullable()->constrained('courses')->nullOnDelete(); // hoc phan sinh vien muon dky them
+            $table->foreignId('registration_window_id')->nullable()->constrained('registration_windows')->nullOnDelete(); //dot dang ky
+            $table->foreignId('desired_section_id')->nullable()->constrained('class_sections')->nullOnDelete(); // lop hoc phan muon dky
+            $table->enum('status', CourseRequestStatusEnum::values())
+                ->default(CourseRequestStatusEnum::PENDING->value)
+                ->comment('pending: dang cho xu ly; approved: da duyet; rejected: da tu choi; cancelled: sinh vien da huy yeu cau');
             $table->dateTime('submitted_at')->nullable();
+            $table->dateTime('cancelled_at')->nullable();
+            $table->dateTime('processed_at')->nullable();
+            $table->foreignId('processed_by_user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->text('rejected_reason')->nullable();
             $table->string('result_note')->nullable();
 
             $table->string('user_name_created')->nullable();
             $table->string('user_name_updated')->nullable();
             $table->timestamps();
+
+            $table->index(['student_id', 'status']);
+            $table->index(['registration_window_id', 'status']);
+            $table->index(['status', 'submitted_at'], 'add_course_requests_status_submitted_idx');
+            $table->index(['desired_section_id', 'status'], 'add_course_requests_section_status_idx');
+            $table->index(['processed_by_user_id', 'status'], 'add_course_requests_processor_status_idx');
         });
     }
 

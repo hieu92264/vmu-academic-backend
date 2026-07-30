@@ -1,7 +1,9 @@
 <?php
 
+use App\Core\Enums\TermTypeEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -16,13 +18,20 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->string('academic_year');
             $table->integer('term_number');
+            $table->enum('term_type', TermTypeEnum::values())
+                ->default(TermTypeEnum::MAIN->value)
+                ->comment('main: hoc ky chinh; summer: hoc ky he/phu');
             $table->date('start_date');
             $table->date('end_date');
 
             $table->string('user_name_created')->nullable();
             $table->string('user_name_updated')->nullable();
             $table->timestamps();
+
+            $table->unique(['academic_year', 'term_type', 'term_number']);
         });
+
+        DB::statement('ALTER TABLE terms ADD CONSTRAINT terms_date_range_check CHECK (start_date <= end_date)');
     }
 
     /**

@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('course_syllabi', function (Blueprint $table) { // de cuong/ chi tiet mon hoc
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('course_id')->constrained('courses')->onDelete('cascade');
+            $table->foreignId('course_id')->nullable()->constrained('courses')->nullOnDelete();
             $table->enum('assessment_type', AssessmentTypeEnum::values())
                 ->default(AssessmentTypeEnum::TYPE_1->value)
                 ->comment('Z = 0.5X + 0.5Y; Z = Y; Z = X; Z = PASS/FAIL');

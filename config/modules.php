@@ -8,5 +8,7 @@ return [
         'org' => 'Organization',
         'academic' => 'Academic',
         'reg' => 'Registration',
+        'grade' => 'Grades',
+        'bill' => 'Billing',
     ],
 ];
