@@ -16,7 +16,7 @@ return new class extends Migration
             $table->id();
             $table->boolean('is_active')->default(true);
             $table->foreignId('student_id')->constrained('students')->restrictOnDelete();
-            $table->foreignId('student_program_id')->constrained('student_programs')->restrictOnDelete();
+            $table->foreignId('student_program_id');
             $table->foreignId('course_id')->constrained('courses')->restrictOnDelete(); // hoc phan sinh vien muon dky them
             $table->foreignId('registration_window_id')->constrained('registration_windows')->restrictOnDelete(); // dot dang ky
             $table->foreignId('desired_section_id')->nullable()->constrained('class_sections')->nullOnDelete(); // lop hoc phan muon dky
@@ -35,11 +35,16 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['student_id', 'status']);
+            $table->index(['student_id', 'student_program_id'], 'add_requests_student_program_owner_idx');
             $table->index(['student_program_id', 'status'], 'add_course_requests_program_status_idx');
             $table->index(['registration_window_id', 'status']);
             $table->index(['status', 'submitted_at'], 'add_course_requests_status_submitted_idx');
             $table->index(['desired_section_id', 'status'], 'add_course_requests_section_status_idx');
             $table->index(['processed_by_user_id', 'status'], 'add_course_requests_processor_status_idx');
+            $table->foreign(['student_id', 'student_program_id'], 'add_requests_student_program_owner_fk')
+                ->references(['student_id', 'id'])
+                ->on('student_programs')
+                ->restrictOnDelete();
         });
     }
 

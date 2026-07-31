@@ -17,7 +17,7 @@ return new class extends Migration
             $table->id();
             $table->boolean('is_active')->default(true);
             $table->foreignId('student_id')->constrained('students')->restrictOnDelete();
-            $table->foreignId('student_program_id')->constrained('student_programs')->restrictOnDelete();
+            $table->foreignId('student_program_id');
             $table->foreignId('class_section_id')->constrained('class_sections')->restrictOnDelete();
             $table->foreignId('registration_window_id')->nullable()->constrained('registration_windows')->nullOnDelete();
             $table->enum('enrollment_type', EnrollmentTypeEnum::values())
@@ -33,10 +33,15 @@ return new class extends Migration
             $table->timestamps();
 
             $table->unique(['student_id', 'class_section_id']);
+            $table->index(['student_id', 'student_program_id'], 'enrollments_student_program_owner_idx');
             $table->index(['student_program_id', 'status', 'enrollment_at'], 'enrollments_student_program_status_time_idx');
             $table->index(['student_id', 'status', 'enrollment_at'], 'enrollments_student_status_time_idx');
             $table->index(['class_section_id', 'status'], 'enrollments_section_status_idx');
             $table->index(['registration_window_id', 'status'], 'enrollments_window_status_idx');
+            $table->foreign(['student_id', 'student_program_id'], 'enrollments_student_program_owner_fk')
+                ->references(['student_id', 'id'])
+                ->on('student_programs')
+                ->restrictOnDelete();
         });
     }
 

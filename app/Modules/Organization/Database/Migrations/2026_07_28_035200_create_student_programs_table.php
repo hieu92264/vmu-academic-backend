@@ -28,6 +28,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->unique(['student_id', 'program_version_id', 'intake_id'], 'student_programs_student_version_intake_unique');
+            $table->unique(['student_id', 'id'], 'student_programs_student_id_id_unique');
             $table->index(['student_id', 'is_primary']);
             $table->index(['program_version_id', 'intake_id', 'status'], 'student_programs_version_intake_status_idx');
             $table->index(['intake_id', 'status'], 'student_programs_intake_status_idx');

@@ -4,6 +4,7 @@ use App\Core\Enums\RegistrationAttemptActionEnum;
 use App\Core\Enums\RegistrationAttemptFailureCodeEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -17,7 +18,7 @@ return new class extends Migration
             $table->id();
             $table->boolean('is_active')->default(true);
             $table->foreignId('student_id')->nullable()->constrained('students')->nullOnDelete();
-            $table->foreignId('student_program_id')->nullable()->constrained('student_programs')->nullOnDelete();
+            $table->foreignId('student_program_id')->nullable();
             $table->foreignId('class_section_id')->nullable()->constrained('class_sections')->nullOnDelete();
             $table->foreignId('registration_window_id')->nullable()->constrained('registration_windows')->nullOnDelete();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
@@ -35,13 +36,20 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['student_id', 'attempted_at']);
+            $table->index(['student_id', 'student_program_id'], 'reg_attempts_student_program_owner_idx');
             $table->index(['student_program_id', 'attempted_at'], 'registration_attempts_program_attempted_idx');
             $table->index(['class_section_id', 'succeeded']);
             $table->index(['registration_window_id', 'succeeded']);
             $table->index(['failure_code', 'attempted_at']);
             $table->index(['user_id', 'attempted_at'], 'registration_attempts_user_attempted_idx');
             $table->index(['action', 'succeeded', 'attempted_at'], 'registration_attempts_action_success_idx');
+            $table->foreign(['student_id', 'student_program_id'], 'reg_attempts_student_program_owner_fk')
+                ->references(['student_id', 'id'])
+                ->on('student_programs')
+                ->restrictOnDelete();
         });
+
+        DB::statement('ALTER TABLE registration_attempts ADD CONSTRAINT registration_attempts_program_student_check CHECK (student_program_id IS NULL OR student_id IS NOT NULL)');
     }
 
     /**
