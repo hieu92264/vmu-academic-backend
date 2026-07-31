@@ -19,6 +19,9 @@ return new class extends Migration
             $table->foreignId('program_version_id')->constrained('program_versions')->restrictOnDelete();
             $table->foreignId('intake_id')->constrained('intakes')->restrictOnDelete();
             $table->boolean('is_primary')->default(true);
+            $table->unsignedBigInteger('primary_student_id')
+                ->nullable()
+                ->storedAs('CASE WHEN is_primary THEN student_id ELSE NULL END');
             $table->string('status')->default('studying')->comment('studying: dang hoc; transferred: da chuyen; graduated: da tot nghiep; suspended: tam dung; ended: da ket thuc');
             $table->date('started_at')->nullable();
             $table->date('ended_at')->nullable();
@@ -29,6 +32,7 @@ return new class extends Migration
 
             $table->unique(['student_id', 'program_version_id', 'intake_id'], 'student_programs_student_version_intake_unique');
             $table->unique(['student_id', 'id'], 'student_programs_student_id_id_unique');
+            $table->unique('primary_student_id', 'student_programs_one_primary_unique');
             $table->index(['student_id', 'is_primary']);
             $table->index(['program_version_id', 'intake_id', 'status'], 'student_programs_version_intake_status_idx');
             $table->index(['intake_id', 'status'], 'student_programs_intake_status_idx');

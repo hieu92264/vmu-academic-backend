@@ -18,7 +18,7 @@ return new class extends Migration
         Schema::create('registration_policies', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('term_id')->nullable()->constrained('terms')->restrictOnDelete();
+            $table->foreignId('term_id')->nullable();
             $table->enum('term_type', TermTypeEnum::values())
                 ->default(TermTypeEnum::MAIN->value)
                 ->comment('main: hoc ky chinh; summer: hoc ky he/phu');
@@ -30,6 +30,24 @@ return new class extends Migration
             $table->enum('status', RegistrationPolicyStatusEnum::values())
                 ->default(RegistrationPolicyStatusEnum::DRAFT->value)
                 ->comment('draft: dang soan thao; published: cong bo/ap dung; archived: ngung ap dung, giu lich su');
+            $table->unsignedBigInteger('published_term_scope_id')
+                ->nullable()
+                ->storedAs("CASE WHEN status = 'published' AND term_id IS NOT NULL THEN term_id ELSE NULL END");
+            $table->string('published_term_program_type', 32)
+                ->nullable()
+                ->storedAs("CASE WHEN status = 'published' AND term_id IS NOT NULL THEN program_type ELSE NULL END");
+            $table->string('published_range_term_type', 32)
+                ->nullable()
+                ->storedAs("CASE WHEN status = 'published' AND term_id IS NULL THEN term_type ELSE NULL END");
+            $table->string('published_range_program_type', 32)
+                ->nullable()
+                ->storedAs("CASE WHEN status = 'published' AND term_id IS NULL THEN program_type ELSE NULL END");
+            $table->date('published_range_from')
+                ->nullable()
+                ->storedAs("CASE WHEN status = 'published' AND term_id IS NULL THEN COALESCE(effective_from, '1000-01-01') ELSE NULL END");
+            $table->date('published_range_to')
+                ->nullable()
+                ->storedAs("CASE WHEN status = 'published' AND term_id IS NULL THEN COALESCE(effective_to, '9999-12-31') ELSE NULL END");
             $table->integer('min_credits')->nullable();
             $table->integer('warning_min_credits')->nullable();
             $table->integer('final_year_min_credits')->nullable();
@@ -50,6 +68,17 @@ return new class extends Migration
             $table->index(['term_id', 'term_type', 'program_type', 'status'], 'registration_policies_term_scope_idx');
             $table->index(['term_type', 'program_type', 'effective_from', 'effective_to'], 'registration_policies_effective_idx');
             $table->index(['status', 'effective_from'], 'registration_policies_status_effective_idx');
+            $table->unique(['published_term_scope_id', 'published_term_program_type'], 'registration_policies_published_term_unique');
+            $table->unique([
+                'published_range_term_type',
+                'published_range_program_type',
+                'published_range_from',
+                'published_range_to',
+            ], 'registration_policies_published_range_unique');
+            $table->foreign(['term_id', 'term_type'], 'registration_policies_term_type_fk')
+                ->references(['id', 'term_type'])
+                ->on('terms')
+                ->restrictOnDelete();
         });
 
         DB::statement('ALTER TABLE registration_policies ADD CONSTRAINT registration_policies_effective_range_check CHECK (effective_to IS NULL OR effective_from IS NULL OR effective_from <= effective_to)');

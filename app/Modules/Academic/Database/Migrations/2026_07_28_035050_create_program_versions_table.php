@@ -21,6 +21,8 @@ return new class extends Migration
             $table->foreignId('effective_from_intake_id')->constrained('intakes')->restrictOnDelete();
             $table->foreignId('effective_to_intake_id')->nullable()->constrained('intakes')->restrictOnDelete();
             $table->integer('required_credits');
+            $table->unsignedTinyInteger('standard_terms');
+            $table->unsignedTinyInteger('maximum_terms')->nullable();
             $table->enum('status', ProgramVersionStatusEnum::values())
                 ->default(ProgramVersionStatusEnum::DRAFT->value)
                 ->comment('draft: dang soan thao; published: da cong bo/ap dung; archived: ngung ap dung cho khoa moi');
@@ -37,6 +39,7 @@ return new class extends Migration
         });
 
         DB::statement('ALTER TABLE program_versions ADD CONSTRAINT program_versions_required_credits_check CHECK (required_credits > 0)');
+        DB::statement('ALTER TABLE program_versions ADD CONSTRAINT program_versions_terms_check CHECK (standard_terms > 0 AND (maximum_terms IS NULL OR maximum_terms >= standard_terms))');
     }
 
     /**

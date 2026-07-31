@@ -29,7 +29,8 @@ return new class extends Migration {
             $table->string('user_name_updated')->nullable();
             $table->timestamps();
 
-            $table->index(['class_section_id', 'exam_at'], 'exam_schedules_section_time_idx');
+            $table->unique('class_section_id', 'exam_schedules_section_unique');
+            $table->unique(['id', 'class_section_id'], 'exam_schedules_id_section_unique');
             $table->index(['exam_at'], 'exam_schedules_time_idx');
         });
     }

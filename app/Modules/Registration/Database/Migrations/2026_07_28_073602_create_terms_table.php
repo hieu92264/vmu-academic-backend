@@ -29,6 +29,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->unique(['academic_year', 'term_type', 'term_number']);
+            $table->unique(['id', 'term_type'], 'terms_id_type_unique');
         });
 
         DB::statement('ALTER TABLE terms ADD CONSTRAINT terms_date_range_check CHECK (start_date <= end_date)');

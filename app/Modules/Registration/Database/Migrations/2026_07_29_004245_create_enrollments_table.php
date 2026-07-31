@@ -33,6 +33,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->unique(['student_id', 'class_section_id']);
+            $table->unique(['id', 'class_section_id'], 'enrollments_id_section_unique');
             $table->index(['student_id', 'student_program_id'], 'enrollments_student_program_owner_idx');
             $table->index(['student_program_id', 'status', 'enrollment_at'], 'enrollments_student_program_status_time_idx');
             $table->index(['student_id', 'status', 'enrollment_at'], 'enrollments_student_status_time_idx');

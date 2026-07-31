@@ -25,6 +25,10 @@ return new class extends Migration
             $table->enum('enrollment_type', EnrollmentTypeEnum::values())
                 ->nullable()
                 ->comment('NORMAL: dang ky hoc binh thuong; RETAKE: dang ky hoc lai; IMPROVE_GRADE: dang ky hoc cai thien; AHEAD_OF_PLAN: dang ky hoc vuot; SUMMER_TERM: dang ky hoc he; GRADUATION: dang ky tot nghiep; INTERNSHIP: dang ky thuc tap; SECOND_PROGRAM: dang ky chuong trinh hoc van bang 2');
+            $table->unsignedBigInteger('program_version_scope_id')->storedAs('COALESCE(program_version_id, 0)');
+            $table->unsignedBigInteger('intake_scope_id')->storedAs('COALESCE(intake_id, 0)');
+            $table->string('academic_level_scope', 32)->storedAs("COALESCE(academic_level, '__ALL__')");
+            $table->string('enrollment_type_scope', 32)->storedAs("COALESCE(enrollment_type, '__ALL__')");
             $table->string('notes')->nullable();
 
             $table->string('user_name_created')->nullable();
@@ -34,7 +38,13 @@ return new class extends Migration
             $table->index(['class_section_id', 'program_version_id', 'intake_id'], 'section_targets_section_version_intake_idx');
             $table->index(['program_version_id', 'intake_id', 'enrollment_type'], 'section_targets_version_intake_type_idx');
             $table->index(['class_section_id', 'enrollment_type'], 'section_targets_section_type_idx');
-            $table->unique(['class_section_id', 'program_version_id', 'intake_id', 'academic_level', 'enrollment_type'], 'section_targets_scope_unique');
+            $table->unique([
+                'class_section_id',
+                'program_version_scope_id',
+                'intake_scope_id',
+                'academic_level_scope',
+                'enrollment_type_scope',
+            ], 'section_targets_scope_unique');
         });
     }
 

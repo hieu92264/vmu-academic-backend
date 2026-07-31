@@ -4,6 +4,7 @@ use App\Core\Enums\KnowledgeBlockEnum;
 use App\Core\Enums\RequirementTypeEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -18,6 +19,7 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->foreignId('program_version_id')->constrained('program_versions')->restrictOnDelete();
             $table->foreignId('course_id')->constrained('courses')->restrictOnDelete();
+            $table->unsignedTinyInteger('credits');
             $table->integer('suggested_term')->nullable(); // ky hoc goi y
             $table->enum('knowledge_block', KnowledgeBlockEnum::values())
                 ->default(KnowledgeBlockEnum::GENERAL_EDUCATION->value)
@@ -35,6 +37,8 @@ return new class extends Migration
             $table->index(['program_version_id', 'suggested_term', 'requirement_type'], 'program_courses_version_plan_idx');
             $table->index(['course_id', 'requirement_type'], 'program_courses_course_req_idx');
         });
+
+        DB::statement('ALTER TABLE program_courses ADD CONSTRAINT program_courses_credits_check CHECK (credits >= 0)');
     }
 
     /**

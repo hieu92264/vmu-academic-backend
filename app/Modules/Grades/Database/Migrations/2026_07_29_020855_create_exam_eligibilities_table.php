@@ -16,7 +16,8 @@ return new class extends Migration {
             $table->boolean('is_active')->default(true);
             $table->foreignId('enrollment_id')->constrained('enrollments')->restrictOnDelete();
             $table->decimal('attendance_rate'); // % diem danh
-            $table->decimal('process_score'); // diem qua trinh
+            $table->decimal('process_score')
+                ->comment('Snapshot diem X tai thoi diem xet dieu kien thi; khong tu dong doi theo course_results.x_score');
             $table->boolean('eligible')->default(false); // du dieu kien du thi hay khong
             $table->string('reason')->nullable(); // ly do
             $table->dateTime('published_at')->nullable();
