@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('enrollment_log', function (Blueprint $table) {
+        Schema::create('enrollment_logs', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
             $table->foreignId('enrollment_id')->constrained('enrollments')->restrictOnDelete();
@@ -25,9 +25,9 @@ return new class extends Migration
             $table->string('user_name_updated')->nullable();
             $table->timestamps();
 
-            $table->index(['enrollment_id', 'created_at'], 'enrollment_log_enrollment_created_idx');
-            $table->index(['user_id', 'created_at'], 'enrollment_log_user_created_idx');
-            $table->index(['action', 'created_at'], 'enrollment_log_action_created_idx');
+            $table->index(['enrollment_id', 'created_at'], 'enrollment_logs_enrollment_created_idx');
+            $table->index(['user_id', 'created_at'], 'enrollment_logs_user_created_idx');
+            $table->index(['action', 'created_at'], 'enrollment_logs_action_created_idx');
         });
     }
 
@@ -36,6 +36,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('enrollment_log');
+        Schema::dropIfExists('enrollment_logs');
     }
 };

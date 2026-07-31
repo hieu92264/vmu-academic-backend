@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('name');
             $table->enum('window_type', RegistrationWindowTypeEnum::values())
                 ->default(RegistrationWindowTypeEnum::MAIN->value)
-                ->comment('Main: dot dang ky chinh thuc; Add More: dot dang ky bo sung; Summer Term: dot dang ky hoc ky he');
+                ->comment('MAIN: dot dang ky chinh thuc; ADD_MORE: dot dang ky bo sung; SUMMER_TERM: dot dang ky hoc ky he');
             $table->datetime('open_at')->nullable();
             $table->datetime('close_at')->nullable();
 

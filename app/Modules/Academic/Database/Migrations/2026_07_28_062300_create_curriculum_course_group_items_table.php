@@ -14,15 +14,25 @@ return new class extends Migration
         Schema::create('curriculum_course_group_items', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('group_id')->constrained('curriculum_course_groups')->restrictOnDelete();
-            $table->foreignId('course_id')->constrained('courses')->restrictOnDelete();
+            $table->foreignId('group_id');
+            $table->foreignId('program_version_id');
+            $table->foreignId('program_course_id');
 
             $table->string('user_name_created')->nullable();
             $table->string('user_name_updated')->nullable();
             $table->timestamps();
 
-            $table->unique(['group_id', 'course_id']);
-            $table->index(['course_id', 'group_id'], 'curriculum_group_items_course_group_idx');
+            $table->unique(['group_id', 'program_course_id'], 'curriculum_group_items_group_course_unique');
+            $table->index(['group_id', 'program_version_id'], 'curriculum_group_items_group_version_idx');
+            $table->index(['program_course_id', 'program_version_id'], 'curriculum_group_items_course_version_idx');
+            $table->foreign(['group_id', 'program_version_id'], 'curriculum_group_items_group_version_fk')
+                ->references(['id', 'program_version_id'])
+                ->on('curriculum_course_groups')
+                ->restrictOnDelete();
+            $table->foreign(['program_course_id', 'program_version_id'], 'curriculum_group_items_course_version_fk')
+                ->references(['id', 'program_version_id'])
+                ->on('program_courses')
+                ->restrictOnDelete();
         });
     }
 

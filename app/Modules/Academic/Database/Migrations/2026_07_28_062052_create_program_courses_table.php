@@ -34,6 +34,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->unique(['program_version_id', 'course_id'], 'program_courses_version_course_unique');
+            $table->unique(['id', 'program_version_id'], 'program_courses_id_version_unique');
             $table->index(['program_version_id', 'suggested_term', 'requirement_type'], 'program_courses_version_plan_idx');
             $table->index(['course_id', 'requirement_type'], 'program_courses_course_req_idx');
         });

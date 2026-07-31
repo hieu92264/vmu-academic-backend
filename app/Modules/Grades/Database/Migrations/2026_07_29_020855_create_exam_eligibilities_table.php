@@ -17,6 +17,7 @@ return new class extends Migration {
             $table->foreignId('enrollment_id')->constrained('enrollments')->restrictOnDelete();
             $table->decimal('attendance_rate'); // % diem danh
             $table->decimal('process_score')
+                ->nullable()
                 ->comment('Snapshot diem X tai thoi diem xet dieu kien thi; khong tu dong doi theo course_results.x_score');
             $table->boolean('eligible')->default(false); // du dieu kien du thi hay khong
             $table->string('reason')->nullable(); // ly do
@@ -31,7 +32,7 @@ return new class extends Migration {
         });
 
         DB::statement('ALTER TABLE exam_eligibilities ADD CONSTRAINT exam_eligibilities_attendance_rate_check CHECK (attendance_rate BETWEEN 0 AND 100)');
-        DB::statement('ALTER TABLE exam_eligibilities ADD CONSTRAINT exam_eligibilities_process_score_check CHECK (process_score BETWEEN 0 AND 10)');
+        DB::statement('ALTER TABLE exam_eligibilities ADD CONSTRAINT exam_eligibilities_process_score_check CHECK (process_score IS NULL OR process_score BETWEEN 0 AND 10)');
     }
 
     /**

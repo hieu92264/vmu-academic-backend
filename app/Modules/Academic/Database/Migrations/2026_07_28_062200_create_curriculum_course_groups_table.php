@@ -29,6 +29,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->unique(['program_version_id', 'code'], 'curriculum_groups_version_code_unique');
+            $table->unique(['id', 'program_version_id'], 'curriculum_groups_id_version_unique');
         });
 
         DB::statement('ALTER TABLE curriculum_course_groups ADD CONSTRAINT curriculum_course_groups_limits_check CHECK ((minimum_courses IS NULL OR minimum_courses >= 0) AND (maximum_courses IS NULL OR maximum_courses >= 0) AND (minimum_credits IS NULL OR minimum_credits >= 0) AND (maximum_credits IS NULL OR maximum_credits >= 0) AND (minimum_courses IS NULL OR maximum_courses IS NULL OR minimum_courses <= maximum_courses) AND (minimum_credits IS NULL OR maximum_credits IS NULL OR minimum_credits <= maximum_credits))');

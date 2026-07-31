@@ -1,5 +1,6 @@
 <?php
 
+use App\Core\Enums\StudentProgramStatusEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -22,7 +23,9 @@ return new class extends Migration
             $table->unsignedBigInteger('primary_student_id')
                 ->nullable()
                 ->storedAs('CASE WHEN is_primary THEN student_id ELSE NULL END');
-            $table->string('status')->default('studying')->comment('studying: dang hoc; transferred: da chuyen; graduated: da tot nghiep; suspended: tam dung; ended: da ket thuc');
+            $table->enum('status', StudentProgramStatusEnum::values())
+                ->default(StudentProgramStatusEnum::STUDYING->value)
+                ->comment('studying: dang hoc; transferred: da chuyen; graduated: da tot nghiep; suspended: tam dung; ended: da ket thuc');
             $table->date('started_at')->nullable();
             $table->date('ended_at')->nullable();
 

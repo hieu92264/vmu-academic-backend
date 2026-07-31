@@ -4,6 +4,7 @@ use App\Core\Enums\GradeRevisionStatusEnum;
 use App\Core\Enums\GradeRevisionTypeEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
@@ -42,6 +43,8 @@ return new class extends Migration {
             $table->index(['changed_by_user_id', 'applied_at'], 'grade_revisions_user_applied_idx');
             $table->index(['status', 'applied_at'], 'grade_revisions_status_applied_idx');
         });
+
+        DB::statement('ALTER TABLE grade_revisions ADD CONSTRAINT grade_revisions_target_check CHECK (course_result_id IS NOT NULL OR enrollment_id IS NOT NULL OR grade_import_row_id IS NOT NULL)');
     }
 
     /**

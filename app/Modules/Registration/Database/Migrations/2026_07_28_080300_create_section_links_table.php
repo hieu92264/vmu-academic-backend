@@ -33,7 +33,7 @@ return new class extends Migration
         });
 
         DB::statement('ALTER TABLE section_links ADD CONSTRAINT section_links_not_self_check CHECK (parent_section_id <> child_section_id)');
-        DB::statement("ALTER TABLE section_links ADD CONSTRAINT section_links_group_type_check CHECK (link_type = 'alternative' OR group_code IS NULL)");
+        DB::statement("ALTER TABLE section_links ADD CONSTRAINT section_links_group_type_check CHECK ((link_type = 'alternative' AND group_code IS NOT NULL) OR (link_type <> 'alternative' AND group_code IS NULL))");
     }
 
     /**

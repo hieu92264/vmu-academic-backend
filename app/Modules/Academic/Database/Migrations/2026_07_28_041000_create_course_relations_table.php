@@ -33,6 +33,7 @@ return new class extends Migration
             $table->unique(['course_id', 'related_course_id', 'relation_type', 'program_version_id'], 'course_relations_unique');
             $table->index(['course_id', 'relation_type']);
             $table->index(['program_version_id', 'course_id', 'relation_type'], 'course_relations_version_course_type_idx');
+            $table->index(['program_version_id', 'related_course_id'], 'course_relations_version_related_idx');
             $table->index(['related_course_id', 'relation_type'], 'course_relations_related_type_idx');
         });
 
