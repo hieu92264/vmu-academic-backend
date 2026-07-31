@@ -17,10 +17,9 @@ return new class extends Migration
             $table->id();
             $table->boolean('is_active')->default(true);
             $table->foreignId('user_id')
-                ->nullable()
                 ->unique()
                 ->constrained('users')
-                ->nullOnDelete();
+                ->restrictOnDelete();
             $table->foreignId('department_id')
                 ->nullable()
                 ->constrained('departments')

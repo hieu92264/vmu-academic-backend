@@ -16,8 +16,8 @@ return new class extends Migration {
         Schema::create('term_results', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('student_id')->nullable()->constrained('students')->nullOnDelete();
-            $table->foreignId('term_id')->nullable()->constrained('terms')->nullOnDelete();
+            $table->foreignId('student_id')->constrained('students')->restrictOnDelete();
+            $table->foreignId('term_id')->constrained('terms')->restrictOnDelete();
             $table->integer('registered_credits')->nullable();
             $table->integer('pass_credits')->nullable();
             $table->integer('accumulated_credits')->nullable(); // số tín chỉ tích luỹ đến thời điểm này

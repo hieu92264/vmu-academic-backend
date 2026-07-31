@@ -14,7 +14,7 @@ return new class extends Migration {
         Schema::create('grade_import_rows', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('grade_import_batch_id')->nullable()->constrained('grade_import_batches')->nullOnDelete();
+            $table->foreignId('grade_import_batch_id')->constrained('grade_import_batches')->restrictOnDelete();
             $table->unsignedInteger('row_number');
             $table->string('student_code')->nullable()->index();
             $table->foreignId('enrollment_id')->nullable()->constrained('enrollments')->nullOnDelete();

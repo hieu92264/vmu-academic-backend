@@ -17,6 +17,7 @@ return new class extends Migration
             $table->id();
             $table->boolean('is_active')->default(true);
             $table->foreignId('student_id')->nullable()->constrained('students')->nullOnDelete();
+            $table->foreignId('student_program_id')->nullable()->constrained('student_programs')->nullOnDelete();
             $table->foreignId('class_section_id')->nullable()->constrained('class_sections')->nullOnDelete();
             $table->foreignId('registration_window_id')->nullable()->constrained('registration_windows')->nullOnDelete();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
@@ -34,6 +35,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['student_id', 'attempted_at']);
+            $table->index(['student_program_id', 'attempted_at'], 'registration_attempts_program_attempted_idx');
             $table->index(['class_section_id', 'succeeded']);
             $table->index(['registration_window_id', 'succeeded']);
             $table->index(['failure_code', 'attempted_at']);

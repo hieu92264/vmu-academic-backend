@@ -14,7 +14,7 @@ return new class extends Migration {
         Schema::create('exam_eligibilities', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('enrollment_id')->nullable()->constrained('enrollments')->nullOnDelete();
+            $table->foreignId('enrollment_id')->constrained('enrollments')->restrictOnDelete();
             $table->decimal('attendance_rate'); // % diem danh
             $table->decimal('process_score'); // diem qua trinh
             $table->boolean('eligible')->default(false); // du dieu kien du thi hay khong

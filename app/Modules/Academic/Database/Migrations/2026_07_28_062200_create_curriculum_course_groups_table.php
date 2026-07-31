@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -14,7 +15,7 @@ return new class extends Migration
         Schema::create('curriculum_course_groups', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('program_id')->nullable()->constrained('programs')->nullOnDelete();
+            $table->foreignId('program_version_id')->constrained('program_versions')->restrictOnDelete();
             $table->string('code')->nullable();
             $table->string('name');
             $table->integer('minimum_courses')->nullable();
@@ -27,8 +28,10 @@ return new class extends Migration
             $table->string('user_name_updated')->nullable();
             $table->timestamps();
 
-            $table->unique(['program_id', 'code']);
+            $table->unique(['program_version_id', 'code'], 'curriculum_groups_version_code_unique');
         });
+
+        DB::statement('ALTER TABLE curriculum_course_groups ADD CONSTRAINT curriculum_course_groups_limits_check CHECK ((minimum_courses IS NULL OR minimum_courses >= 0) AND (maximum_courses IS NULL OR maximum_courses >= 0) AND (minimum_credits IS NULL OR minimum_credits >= 0) AND (maximum_credits IS NULL OR maximum_credits >= 0) AND (minimum_courses IS NULL OR maximum_courses IS NULL OR minimum_courses <= maximum_courses) AND (minimum_credits IS NULL OR maximum_credits IS NULL OR minimum_credits <= maximum_credits))');
     }
 
     /**

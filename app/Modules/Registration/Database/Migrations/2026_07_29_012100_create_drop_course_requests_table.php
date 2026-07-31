@@ -15,7 +15,7 @@ return new class extends Migration
         Schema::create('drop_course_requests', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('enrollment_id')->nullable()->constrained('enrollments')->nullOnDelete();
+            $table->foreignId('enrollment_id')->constrained('enrollments')->restrictOnDelete();
             $table->enum('status', CourseRequestStatusEnum::values())
                 ->default(CourseRequestStatusEnum::PENDING->value)
                 ->comment('pending: dang cho xu ly; approved: da duyet; rejected: da tu choi; cancelled: sinh vien da huy yeu cau');

@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
@@ -13,10 +14,10 @@ return new class extends Migration {
         Schema::create('student_bills', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('student_id')->nullable()->constrained('students')->nullOnDelete();
-            $table->foreignId('term_id')->nullable()->constrained('terms')->nullOnDelete();
-            $table->decimal('total_due')->nullable(); //tong tien hoc phi
-            $table->decimal('total_paid')->nullable(); //tong tien da thanh toan
+            $table->foreignId('student_id')->constrained('students')->restrictOnDelete();
+            $table->foreignId('term_id')->constrained('terms')->restrictOnDelete();
+            $table->decimal('total_due', 14, 2)->default(0); // tong tien hoc phi
+            $table->decimal('total_paid', 14, 2)->default(0); // tong tien da thanh toan
 
             $table->string('user_name_created')->nullable();
             $table->string('user_name_updated')->nullable();
@@ -25,6 +26,8 @@ return new class extends Migration {
             $table->unique(['student_id', 'term_id']);
             $table->index(['term_id', 'student_id'], 'student_bills_term_student_idx');
         });
+
+        DB::statement('ALTER TABLE student_bills ADD CONSTRAINT student_bills_amounts_check CHECK (total_due >= 0 AND total_paid >= 0)');
     }
 
     /**

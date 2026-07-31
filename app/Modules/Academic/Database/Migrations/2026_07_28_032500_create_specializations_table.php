@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('specializations', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('major_id')->nullable()->constrained('majors')->nullOnDelete();
+            $table->foreignId('major_id')->constrained('majors')->restrictOnDelete();
             $table->string('code');
             $table->string('name');
 

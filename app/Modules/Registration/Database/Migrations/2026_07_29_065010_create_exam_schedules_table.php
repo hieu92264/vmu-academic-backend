@@ -20,7 +20,7 @@ return new class extends Migration {
         Schema::create('exam_schedules', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('class_section_id')->nullable()->constrained('class_sections')->nullOnDelete();
+            $table->foreignId('class_section_id')->constrained('class_sections')->restrictOnDelete();
             $table->dateTime('exam_at');
             $table->string('location_text')->nullable();
             $table->string('notes')->nullable();

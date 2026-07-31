@@ -15,7 +15,7 @@ return new class extends Migration
         Schema::create('majors', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('department_id')->nullable()->constrained('departments')->nullOnDelete();
+            $table->foreignId('department_id')->constrained('departments')->restrictOnDelete();
             $table->foreignId('advisor_teacher_id')->nullable()->constrained('teachers')->nullOnDelete();
             $table->string('code')->unique();
             $table->string('name');

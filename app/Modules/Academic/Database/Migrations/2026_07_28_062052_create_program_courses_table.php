@@ -16,8 +16,8 @@ return new class extends Migration
         Schema::create('program_courses', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('course_id')->nullable()->constrained('courses')->nullOnDelete();
-            $table->foreignId('program_id')->nullable()->constrained('programs')->nullOnDelete();
+            $table->foreignId('program_version_id')->constrained('program_versions')->restrictOnDelete();
+            $table->foreignId('course_id')->constrained('courses')->restrictOnDelete();
             $table->integer('suggested_term')->nullable(); // ky hoc goi y
             $table->enum('knowledge_block', KnowledgeBlockEnum::values())
                 ->default(KnowledgeBlockEnum::GENERAL_EDUCATION->value)
@@ -31,8 +31,8 @@ return new class extends Migration
             $table->string('user_name_updated')->nullable();
             $table->timestamps();
 
-            $table->unique(['program_id', 'course_id']);
-            $table->index(['program_id', 'suggested_term', 'requirement_type'], 'program_courses_plan_lookup_idx');
+            $table->unique(['program_version_id', 'course_id'], 'program_courses_version_course_unique');
+            $table->index(['program_version_id', 'suggested_term', 'requirement_type'], 'program_courses_version_plan_idx');
             $table->index(['course_id', 'requirement_type'], 'program_courses_course_req_idx');
         });
     }

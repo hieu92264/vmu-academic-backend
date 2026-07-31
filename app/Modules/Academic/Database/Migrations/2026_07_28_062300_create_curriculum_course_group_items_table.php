@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('curriculum_course_group_items', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('group_id')->nullable()->constrained('curriculum_course_groups')->nullOnDelete();
-            $table->foreignId('course_id')->nullable()->constrained('courses')->nullOnDelete();
+            $table->foreignId('group_id')->constrained('curriculum_course_groups')->restrictOnDelete();
+            $table->foreignId('course_id')->constrained('courses')->restrictOnDelete();
 
             $table->string('user_name_created')->nullable();
             $table->string('user_name_updated')->nullable();

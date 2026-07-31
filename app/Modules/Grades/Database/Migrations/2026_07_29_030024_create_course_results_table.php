@@ -18,7 +18,7 @@ return new class extends Migration {
         Schema::create('course_results', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('enrollment_id')->nullable()->constrained('enrollments')->nullOnDelete();
+            $table->foreignId('enrollment_id')->constrained('enrollments')->restrictOnDelete();
             $table->enum('assessment_type', AssessmentTypeEnum::values())
                 ->default(AssessmentTypeEnum::TYPE_1->value)
                 ->comment('Z = 0.5X + 0.5Y; Z = Y; Z = X; Z = PASS/FAIL');

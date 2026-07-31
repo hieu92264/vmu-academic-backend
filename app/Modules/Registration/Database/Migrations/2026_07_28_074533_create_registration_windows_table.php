@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('registration_windows', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('term_id')->nullable()->constrained('terms')->nullOnDelete();
+            $table->foreignId('term_id')->constrained('terms')->restrictOnDelete();
             $table->string('code')->unique();
             $table->string('name');
             $table->enum('window_type', RegistrationWindowTypeEnum::values())

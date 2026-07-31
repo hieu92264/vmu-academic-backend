@@ -15,9 +15,11 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('user_name')->unique();
-            $table->string('email')->nullable();
+            $table->string('email')->nullable()->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            $table->boolean('must_change_password')->default(true);
+            $table->timestamp('password_changed_at')->nullable();
             $table->string('phone')->nullable();
             $table->enum('role', RoleEnum::values())
                 ->default(RoleEnum::STAFF->value)

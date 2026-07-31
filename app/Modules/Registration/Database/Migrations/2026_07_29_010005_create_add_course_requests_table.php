@@ -15,9 +15,10 @@ return new class extends Migration
         Schema::create('add_course_requests', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('student_id')->nullable()->constrained('students')->nullOnDelete();
-            $table->foreignId('course_id')->nullable()->constrained('courses')->nullOnDelete(); // hoc phan sinh vien muon dky them
-            $table->foreignId('registration_window_id')->nullable()->constrained('registration_windows')->nullOnDelete(); //dot dang ky
+            $table->foreignId('student_id')->constrained('students')->restrictOnDelete();
+            $table->foreignId('student_program_id')->constrained('student_programs')->restrictOnDelete();
+            $table->foreignId('course_id')->constrained('courses')->restrictOnDelete(); // hoc phan sinh vien muon dky them
+            $table->foreignId('registration_window_id')->constrained('registration_windows')->restrictOnDelete(); // dot dang ky
             $table->foreignId('desired_section_id')->nullable()->constrained('class_sections')->nullOnDelete(); // lop hoc phan muon dky
             $table->enum('status', CourseRequestStatusEnum::values())
                 ->default(CourseRequestStatusEnum::PENDING->value)
@@ -34,6 +35,7 @@ return new class extends Migration
             $table->timestamps();
 
             $table->index(['student_id', 'status']);
+            $table->index(['student_program_id', 'status'], 'add_course_requests_program_status_idx');
             $table->index(['registration_window_id', 'status']);
             $table->index(['status', 'submitted_at'], 'add_course_requests_status_submitted_idx');
             $table->index(['desired_section_id', 'status'], 'add_course_requests_section_status_idx');

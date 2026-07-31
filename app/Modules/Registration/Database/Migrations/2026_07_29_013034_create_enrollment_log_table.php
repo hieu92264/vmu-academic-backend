@@ -15,7 +15,7 @@ return new class extends Migration
         Schema::create('enrollment_log', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('enrollment_id')->nullable()->constrained('enrollments')->nullOnDelete();
+            $table->foreignId('enrollment_id')->constrained('enrollments')->restrictOnDelete();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->enum('action', EnrollmentActionEnum::values())
                 ->default(EnrollmentActionEnum::REGISTER->value)

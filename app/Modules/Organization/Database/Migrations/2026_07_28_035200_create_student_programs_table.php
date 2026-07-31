@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -14,9 +15,9 @@ return new class extends Migration
         Schema::create('student_programs', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('student_id')->nullable()->constrained('students')->nullOnDelete();
-            $table->foreignId('program_id')->nullable()->constrained('programs')->nullOnDelete();
-            $table->foreignId('intake_id')->nullable()->constrained('intakes')->nullOnDelete();
+            $table->foreignId('student_id')->constrained('students')->restrictOnDelete();
+            $table->foreignId('program_version_id')->constrained('program_versions')->restrictOnDelete();
+            $table->foreignId('intake_id')->constrained('intakes')->restrictOnDelete();
             $table->boolean('is_primary')->default(true);
             $table->string('status')->default('studying')->comment('studying: dang hoc; transferred: da chuyen; graduated: da tot nghiep; suspended: tam dung; ended: da ket thuc');
             $table->date('started_at')->nullable();
@@ -26,11 +27,13 @@ return new class extends Migration
             $table->string('user_name_updated')->nullable();
             $table->timestamps();
 
-            $table->unique(['student_id', 'program_id', 'intake_id']);
+            $table->unique(['student_id', 'program_version_id', 'intake_id'], 'student_programs_student_version_intake_unique');
             $table->index(['student_id', 'is_primary']);
-            $table->index(['program_id', 'intake_id', 'status'], 'student_programs_program_intake_status_idx');
+            $table->index(['program_version_id', 'intake_id', 'status'], 'student_programs_version_intake_status_idx');
             $table->index(['intake_id', 'status'], 'student_programs_intake_status_idx');
         });
+
+        DB::statement('ALTER TABLE student_programs ADD CONSTRAINT student_programs_date_range_check CHECK (ended_at IS NULL OR started_at IS NULL OR started_at <= ended_at)');
     }
 
     /**

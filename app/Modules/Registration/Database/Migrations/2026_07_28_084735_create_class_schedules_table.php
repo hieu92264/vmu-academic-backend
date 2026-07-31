@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('class_schedules', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('class_section_id')->nullable()->constrained('class_sections')->nullOnDelete();
+            $table->foreignId('class_section_id')->constrained('class_sections')->restrictOnDelete();
             $table->foreignId('classroom_id')->nullable()->constrained('classrooms')->nullOnDelete();
             $table->integer('weekday');
             $table->integer('start_period')->default(1); // học từ tiết 1
@@ -36,6 +36,7 @@ return new class extends Migration
         });
 
         DB::statement('ALTER TABLE class_schedules ADD CONSTRAINT class_schedules_weekday_check CHECK (weekday BETWEEN 1 AND 7)');
+        DB::statement('ALTER TABLE class_schedules ADD CONSTRAINT class_schedules_period_check CHECK (start_period > 0 AND period_count > 0)');
         DB::statement('ALTER TABLE class_schedules ADD CONSTRAINT class_schedules_date_range_check CHECK (end_date IS NULL OR start_date <= end_date)');
     }
 

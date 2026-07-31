@@ -4,6 +4,7 @@ use App\Core\Enums\CourseTypeEnum;
 use App\Core\Enums\TuitionTrainingTypeEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
@@ -15,7 +16,7 @@ return new class extends Migration {
         Schema::create('tuition_rates', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('term_id')->nullable()->constrained('terms')->nullOnDelete();
+            $table->foreignId('term_id')->constrained('terms')->restrictOnDelete();
             $table->enum('course_type', CourseTypeEnum::values())
                 ->default(CourseTypeEnum::NORMAL->value)
                 ->comment('Loai hoc phan de tinh don gia tin chi');
@@ -31,6 +32,8 @@ return new class extends Migration {
 
             $table->unique(['term_id', 'course_type', 'training_type']);
         });
+
+        DB::statement('ALTER TABLE tuition_rates ADD CONSTRAINT tuition_rates_price_per_credit_check CHECK (price_per_credit >= 0)');
     }
 
     /**

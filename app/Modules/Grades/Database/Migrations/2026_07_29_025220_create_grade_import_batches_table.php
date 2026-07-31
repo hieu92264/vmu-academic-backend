@@ -4,6 +4,7 @@ use App\Core\Enums\GradeImportTypeEnum;
 use App\Core\Enums\GradeImportStatusEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
@@ -15,8 +16,8 @@ return new class extends Migration {
         Schema::create('grade_import_batches', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('class_section_id')->nullable()->constrained('class_sections')->nullOnDelete();
-            $table->foreignId('teacher_id')->nullable()->constrained('teachers')->nullOnDelete();
+            $table->foreignId('class_section_id')->constrained('class_sections')->restrictOnDelete();
+            $table->foreignId('teacher_id')->constrained('teachers')->restrictOnDelete();
             $table->enum('import_type', GradeImportTypeEnum::values())
                 ->comment('X_SCORE: diem qua trinh; Y_SCORE: diem thi/diem cuoi ky; PASS_FAIL: diem dat/khong dat');
             $table->enum('status', GradeImportStatusEnum::values())
@@ -41,6 +42,8 @@ return new class extends Migration {
             $table->index(['teacher_id', 'status'], 'grade_import_batches_teacher_status_idx');
             $table->index(['status', 'created_at'], 'grade_import_batches_status_created_idx');
         });
+
+        DB::statement('ALTER TABLE grade_import_batches ADD CONSTRAINT grade_import_batches_rows_check CHECK (success_rows + failed_rows <= total_rows)');
     }
 
     /**

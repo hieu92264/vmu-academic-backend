@@ -15,12 +15,11 @@ return new class extends Migration
         Schema::create('section_links', function (Blueprint $table) {
             $table->id();
             $table->boolean('is_active')->default(true);
-            $table->foreignId('parent_section_id')->nullable()->constrained('class_sections')->nullOnDelete();
-            $table->foreignId('child_section_id')->nullable()->constrained('class_sections')->nullOnDelete();
+            $table->foreignId('parent_section_id')->constrained('class_sections')->restrictOnDelete();
+            $table->foreignId('child_section_id')->constrained('class_sections')->restrictOnDelete();
             $table->enum('link_type', SectionLinkTypeEnum::values())
                 ->default(SectionLinkTypeEnum::REQUIRED->value)
                 ->comment('required: bat buoc dang ky kem; optional: tuy chon; alternative: chon mot trong cac nhom lien ket');
-            $table->boolean('is_required')->default(true);
 
             $table->string('user_name_created')->nullable();
             $table->string('user_name_updated')->nullable();
